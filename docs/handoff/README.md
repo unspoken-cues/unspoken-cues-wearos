@@ -1,18 +1,16 @@
 # Wear OS engineering handoff
 
-Reviewed 2026-11-11 against watch commit `7cbdc31` on `feature/glanceable-accessible-cues` plus the existing local changes. This describes the current working tree, not verified production deployment state.
-
-Read [architecture and protocol](architecture.md), then [setup, testing and troubleshooting](testing.md). The phone repository contains the broader [system handoff](../../../UnspokenQueues/docs/handoff/README.md), [backend schema/API documentation](../../../UnspokenQueues/docs/handoff/database.md) and [ownership checklist](../../../UnspokenQueues/docs/handoff/known-issues.md). Cross-repository links assume sibling checkout names shown here; this companion guide is otherwise self-contained.
+The [handoff audit](../handoff-audit.md) compares watch main at `b97a5ca` with phone main at `52de8f2`. Start with [architecture and protocol](architecture.md), then follow [build, test and pairing instructions](testing.md). The phone repository owns the [system handoff](https://github.com/unspoken-cues/unspoken-cues-phone/tree/main/docs/handoff), [backend schema](https://github.com/unspoken-cues/unspoken-cues-phone/blob/main/docs/handoff/database.md) and [ownership checklist](https://github.com/unspoken-cues/unspoken-cues-phone/blob/main/docs/handoff/known-issues.md).
 
 ## Purpose and boundaries
 
 The watch displays one Unspoken Cues status with a distinct symbol, name and meaning. A paired phone supplies cue, display name and a shareable card token through Google Play services Data Layer. The watch persists its last accepted state for disconnected use. Options contains profile QR sharing, deliberate color unlocking, a cue guide and last-update time.
 
-The application supports Wear OS API 30+; it is a normal activity, not a watch-face service. It does not force always-on illumination. It has no Supabase client, account login, backend credential, camera, event browser or binder. Local watch color choices do not update the phone/server; newer accepted phone content replaces them.
+The application supports Wear OS API 30+; it is a normal activity, not a watch-face service. It does not force always-on illumination. It has no Supabase client, account login, backend credential, camera, event browser or binder. Local watch color choices do not update the phone/server; a newer accepted phone snapshot replaces them. The watch handles only the global state path. Watch-originated cue requests, receipt handling and event alerts require watch-side changes. See the [protocol](architecture.md).
 
 ## Read this before publishing
 
-Debug application ID is `com.example.unspokenqueues` through an Android variant override; namespace/activity package remains `com.unspokencues.wear`. The current phone debug ID matches. Pairing also requires matching signing certificates. Release watch ID remains `com.unspokencues.wear`, while the current phone release ID differs. Resolve a shared installed identity/signing strategy and existing Play listing constraints before release. Historical docs mention a `luana-wearos` branch and different phone checkout name; use actual checkout/build state.
+Debug application ID is `com.example.unspokenqueues` through an Android variant override; namespace/activity package remains `com.unspokencues.wear`. The current phone debug ID matches. Pairing also requires matching signing certificates. Release watch ID remains `com.unspokencues.wear`, while the current phone release ID is `com.example.unspokenqueues`. Resolve a shared installed identity/signing strategy and existing Play listing constraints before release. Historical docs mention a `luana-wearos` branch and different phone checkout name; use actual checkout/build state.
 
 ## Source map
 
@@ -31,7 +29,7 @@ Kotlin root: [`app/src/main/java/com/unspokencues/wear`](../../app/src/main/java
 | `app/src/main/res/xml/data_extraction_rules.xml` | Excludes shared preferences from cloud backup and device transfer |
 | `app/build.gradle.kts` | SDKs, application ID/debug override, Java compatibility, dependencies |
 | `build.gradle.kts`, `settings.gradle.kts` | Plugin versions, repositories, Foojay and single app module |
-| `gradle/*`, `gradle.properties`, wrappers | Gradle 9.6.0 checksum, Java 25 daemon criteria in local tree and runtime settings |
+| `gradle/*`, `gradle.properties`, wrappers | Gradle 9.6.0 checksum, wrapper scripts and runtime settings |
 | `app/src/test` | State/order/privacy and QR unit tests |
 | `app/src/androidTest` | Compose behavior/device tests |
 | `.github` | CODEOWNERS/issue/PR templates; no checked-in Actions workflow found |
