@@ -30,8 +30,7 @@ fails to load. Publisher generations recover from reinstall/clock correction;
 retired generations cannot restore stale data.
 
 The initial bridge is phone-to-watch. Watch color selection affects the wearable
-only; a subsequent phone snapshot replaces it. Two-way backend writes are deferred
-to avoid inventing conflict handling or weakening phone account ownership.
+only. A newer accepted phone snapshot replaces it. See the [handoff](handoff/README.md) for compatibility with the current phone implementation.
 
 For development only, the watch debug applicationId matches the phone's existing
 com.example.unspokenqueues. Release identity stays com.unspokencues.wear as required
