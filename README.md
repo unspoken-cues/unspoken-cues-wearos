@@ -7,6 +7,7 @@ Older Samsung watches running Tizen are not supported.
 Target package: `com.unspokencues.wear`
 
 ## Status
+Watch main receives the global cue and profile QR from phone main. A watch selection stays local until a newer phone snapshot arrives. The phone also supports cue requests and event announcement requests. The watch-side implementations are tracked in [cue sync PR #9](https://github.com/unspoken-cues/unspoken-cues-wearos/pull/9) and [event alerts PR #8](https://github.com/unspoken-cues/unspoken-cues-wearos/pull/8).
 With an updated, signed-in companion phone, choosing a watch cue updates your global
 profile cue. The watch shows “Waiting for phone to save” until the phone confirms the
 profile write. Older phone snapshots still support local watch colors.
@@ -14,16 +15,22 @@ profile write. Older phone snapshots still support local watch colors.
 ## Open and run
 
 1. Open this folder as a project in Android Studio and install Android SDK 37
-   (the same compile SDK as the phone project). The current daemon criteria request
-   Java 25 through the toolchain resolver; see the handoff for build details. Let Gradle sync.
+   and select Android Studio’s bundled Gradle JDK. Let Gradle sync.
 2. Pair a Wear OS emulator or Samsung Galaxy Watch with your Android phone using
    the Wear OS/Galaxy Wearable setup flow. Install Google Play services on both.
 3. Build/install **debug** on the watch. Install the updated phone app from the
-   sibling phone checkout (`../UnspokenQueues` in this workspace) on the paired phone.
+   [phone repository](https://github.com/unspoken-cues/unspoken-cues-phone) on the paired phone.
    Open it, sign in, and finish onboarding.
 4. Open the watch app. It receives the phone's cue, display name, profile visibility,
    and card token. It caches them for disconnected use. No Supabase credentials are
    needed in this watch project.
+
+```sh
+sh gradlew testDebugUnitTest assembleDebug lintDebug
+sh gradlew connectedDebugAndroidTest
+```
+
+On Windows use PowerShell.
 
 ```powershell
 .\gradlew.bat testDebugUnitTest assembleDebug lintDebug
@@ -57,12 +64,14 @@ to `luana-wearos`; check your actual branch rather than assuming that historical
 
 ## Phone bridge and application identity
 
-The companion patch in the phone repository publishes schema 1 DataItems at
+The [phone transport](https://github.com/unspoken-cues/unspoken-cues-phone/blob/52de8f2/app/src/main/java/com/example/unspokenqueues/data/WearCueTransport.kt) publishes schema 1 DataItems at
 `/unspoken-cues/state`: `active`, `status`, `name`, `token`, `public`, `revision`, and `publisher`.
 It retries while the phone app is open. Play services transfers the latest DataItem
 after reconnection. The watch background listener accepts newer revisions.
 Each phone installation has a publisher generation, allowing recovery after phone
 data reset even if its clock changed. Retired generations cannot restore old data.
+Receiving a phone update always relocks the watch. Duplicate snapshots do not
+override a locally chosen color when reopening the app. A delivered **Settings → Sync now** snapshot has a new revision and restores the phone cue even if the phone cue was unchanged.
 The updated phone includes a session generation, committed cue revision and watch
 receipt. The watch publishes its latest selection to `/unspoken-cues/cue-request`.
 The phone reconciles the request on delivery, while open, and through **Sync now**.

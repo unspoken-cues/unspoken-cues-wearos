@@ -55,7 +55,7 @@ The watch sends schema 1 at `/unspoken-cues/cue-request` with only `generation`,
 
 ## Ordering and persistence
 
-Phone keeps `watch_publisher` preferences containing current fields, revision and random generation UUID. Changed content gets `max(currentTimeMillis, previous + 1)`; unchanged retries keep the same revision. Reset/reinstall creates a new publisher because those preferences are excluded from backup/transfer.
+Phone keeps a content fingerprint, transport revision and random publisher UUID in `watch_publisher` preferences. Changed content or a forced send gets `max(currentTimeMillis, previous + 1)`. Automatic retries of unchanged content keep the same revision. The watch ignores the additional account `generation`, logical `cueRevision` and receipt fields used by the newer phone protocol. Reset/reinstall creates a new publisher because those preferences are excluded from backup/transfer.
 
 Watch `watch_state` stores status, has_profile/name/token/public, locked, received, revision, publisher and retired_publishers. Store operations synchronize on a common monitor. `SnapshotOrder` accepts a new unseen non-retired generation even at a lower revision; it accepts the current generation only at a strictly higher revision. A generation switch retires the previous one permanently in this cache. Delayed retired data cannot restore an old identity. This assumes one logical phone owner; simultaneous publisher arbitration is not implemented.
 
@@ -80,6 +80,6 @@ QR uses ZXing error correction M, black on white, four quiet modules per edge an
 
 ## Privacy and reliability limits
 
-Disconnected cache remains until a newer clear/private snapshot arrives. Setting Private on the phone withholds the token in new snapshots but does not remotely erase an offline device. The backend swap RPC accepts existing valid tokens even for private profiles, and tokens have no expiry/revocation flow. Existing swaps can read private profile rows. Do not promise immediate revocation.
+Disconnected cache remains until a newer clear/private snapshot arrives. Setting Private on the phone withholds the token in new snapshots but does not remotely erase an offline device. The phone backend independently checks each scan. A valid token can still work when public visibility alone is off. Private Mode on either account prevents a new swap, and a block prevents a swap in either direction. Binder reads also filter blocked, expired and Private Mode entries. See the [phone schema](https://github.com/unspoken-cues/unspoken-cues-phone/blob/52de8f2/supabase/schema.sql).
 
 Play services can deliver an already staged request when connectivity returns. Opening the watch app, its 30-second foreground poll and incoming phone state also retry a persisted request. If local Play services could not stage the initial request and both apps are closed, reopen the watch or trigger Sync now on the phone. If the signed-in phone is offline, the watch keeps its pending indication until backend reconciliation or a superseding edit. [Testing and troubleshooting guide](testing.md)
